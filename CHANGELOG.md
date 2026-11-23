@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Raised the deployment minimum to 27.2 on macOS, iOS, watchOS, tvOS, and visionOS.
 - Verify the starting oracle proof when creating funding data from a manually constructed contract plan.
 - Reject invalid secp256k1 points for either mutual-redemption key when mutual redemption is enabled.
 - Added this changelog to track notable public-facing package changes.
