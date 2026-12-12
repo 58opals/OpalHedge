@@ -104,10 +104,7 @@ package struct OpalHedgeBitcoinCashAnyHedgeContractBundle: Sendable, Equatable {
                         OpalDiagnostics.Field.feeCount,
                         fees.count
                     ),
-                    OpalDiagnostics.Field.publicField(
-                        OpalDiagnostics.Field.satoshiCount,
-                        fundingOutput.satoshis
-                    )
+                    OpalDiagnostics.Field.satoshiCountField(fundingOutput.satoshis)
                 ]
             )
         } catch {

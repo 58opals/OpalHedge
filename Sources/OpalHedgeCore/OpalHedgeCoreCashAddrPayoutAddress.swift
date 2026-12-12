@@ -8,9 +8,8 @@ struct OpalHedgeCoreCashAddrPayoutAddress: Sendable, Equatable {
         _ value: String,
         name: String
     ) throws -> OpalHedgeCoreCashAddrPayoutAddress {
-        let isLowercase = value == value.lowercased()
-        let isUppercase = value == value.uppercased()
-        guard isLowercase || isUppercase else {
+        guard value.utf8.allSatisfy({ $0 < 0x80 }),
+              value == value.lowercased() || value == value.uppercased() else {
             throw OpalHedgeCoreContractConstraintError.invalidPayoutAddress(
                 name: name,
                 value: value

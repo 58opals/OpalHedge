@@ -61,10 +61,7 @@ extension OpalHedgeBitcoinCashAnyHedgeContractFundingRecord {
                         OpalDiagnostics.Field.outputIndex,
                         fundingOutputIndex
                     ),
-                    OpalDiagnostics.Field.publicField(
-                        OpalDiagnostics.Field.satoshiCount,
-                        actualFundingSatoshis
-                    )
+                    OpalDiagnostics.Field.satoshiCountField(actualFundingSatoshis)
                 ]
             )
         } catch {
@@ -156,10 +153,7 @@ extension OpalHedgeBitcoinCashAnyHedgeContractFundingRecord {
                         OpalDiagnostics.Field.outputIndex,
                         funding.fundingOutputIndex
                     ),
-                    OpalDiagnostics.Field.publicField(
-                        OpalDiagnostics.Field.satoshiCount,
-                        funding.fundingSatoshis
-                    )
+                    OpalDiagnostics.Field.satoshiCountField(funding.fundingSatoshis)
                 ]
             )
         } catch {

@@ -55,9 +55,14 @@ struct OpalHedgeCoreContractBitcoinCashConstraintValidator {
         )
     }
 
-    @Test("Rejects invalid payout address character")
-    func rejectInvalidPayoutAddressCharacter() {
-        let address = "bitcoincash:bq59hv6s3qdjrtyfwfxxldkuj9xsjmx48vrz882knz"
+    @Test(
+        "Rejects invalid payout address characters",
+        arguments: [
+            "bitcoincash:bq59hv6s3qdjrtyfwfxxldkuj9xsjmx48vrz882knz",
+            "BITCOINCASH:QQ59HV6S3QDJRTYFWFXXLD\u{212A}UJ9XSJMX48VRZ882KNZ"
+        ]
+    )
+    func rejectInvalidPayoutAddressCharacter(address: String) {
         let error = OpalHedgeTypedErrorCaptureTool.captureConstraintError {
             _ = try OpalHedge.Core.ContractPayoutAddress(address)
         }

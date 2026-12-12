@@ -24,10 +24,7 @@ public enum OpalHedgeCoreSettlementCalculator {
                         OpalDiagnostics.Field.settlementPrice,
                         redeemPrice
                     ),
-                    OpalDiagnostics.Field.publicField(
-                        OpalDiagnostics.Field.satoshiCount,
-                        outcome.totalPayoutSatsSafe
-                    )
+                    OpalDiagnostics.Field.satoshiCountField(outcome.totalPayoutSatsSafe)
                 ]
             )
             return outcome

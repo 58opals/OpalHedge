@@ -115,10 +115,7 @@ public struct OpalHedgeBitcoinCashAnyHedgeContractSettlementSummary: Sendable, E
                     OpalDiagnostics.Field.settlementPrice,
                     settlementRequest.settlementPrice
                 ),
-                OpalDiagnostics.Field.publicField(
-                    OpalDiagnostics.Field.satoshiCount,
-                    settlementPayoutAmounts.totalPayoutInSatoshis
-                )
+                OpalDiagnostics.Field.satoshiCountField(settlementPayoutAmounts.totalPayoutInSatoshis)
             ]
         )
     }

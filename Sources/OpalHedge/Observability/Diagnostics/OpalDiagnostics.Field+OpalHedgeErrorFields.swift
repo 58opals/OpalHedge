@@ -19,6 +19,10 @@ extension OpalDiagnostics.Field {
         OpalDiagnostics.Field(name: name, publicValue: String(value))
     }
 
+    static func satoshiCountField(_ value: Int64) -> OpalDiagnostics.Field {
+        privateField(Self.satoshiCount, value: String(value))
+    }
+
     static func operationField(_ operation: String) -> OpalDiagnostics.Field {
         publicField(Self.operation, operation)
     }

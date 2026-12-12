@@ -91,10 +91,7 @@ public struct OpalHedgeBitcoinCashAnyHedgeContractSettlementRecord: Sendable, Eq
                         OpalDiagnostics.Field.settlementPrice,
                         settlementRequest.settlementPrice
                     ),
-                    OpalDiagnostics.Field.publicField(
-                        OpalDiagnostics.Field.satoshiCount,
-                        settlement.totalPayoutInSatoshis
-                    )
+                    OpalDiagnostics.Field.satoshiCountField(settlement.totalPayoutInSatoshis)
                 ]
             )
         } catch {

@@ -44,7 +44,15 @@ extension OpalDiagnosticsIntegrationValidator {
                 rawRedeemScriptHexText(from: bytecode)
             ]
 
-            for record in OpalDiagnostics.recentRecords {
+            let records = OpalDiagnostics.recentRecords
+            let amountFields = records.flatMap(\.fields).filter { $0.name == "satoshi_count" }
+            #expect(!amountFields.isEmpty)
+            for field in amountFields {
+                #expect(field.privacy == .private)
+                #expect(field.value == "<redacted>")
+            }
+
+            for record in records {
                 #expect(forbiddenRawDiagnosticFieldNames(in: record).isEmpty)
                 #expect(!containsForbiddenRawDiagnosticValue(
                     in: record,

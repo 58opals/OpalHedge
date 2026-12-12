@@ -55,10 +55,7 @@ extension OpalHedgeCoreContractConstraintEvaluator {
                 fields: [
                     OpalDiagnostics.Field.operationField("validate_funding_amounts"),
                     OpalDiagnostics.Field.moduleField("core"),
-                    OpalDiagnostics.Field.publicField(
-                        OpalDiagnostics.Field.satoshiCount,
-                        amounts.payoutSats
-                    )
+                    OpalDiagnostics.Field.satoshiCountField(amounts.payoutSats)
                 ]
             )
         } catch {
