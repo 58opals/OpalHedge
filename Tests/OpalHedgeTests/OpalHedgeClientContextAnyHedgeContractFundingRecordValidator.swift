@@ -21,7 +21,7 @@ struct OpalHedgeClientContextAnyHedgeContractFundingRecordValidator {
         )
 
         #expect(record == expectedRecord)
-        #expect(record.fundingOutput == bundle.fundingOutput)
+        #expect(record.fundingOutput == bundle.fundingRequest.fundingOutput)
         #expect(record.dataDocument.jsonText.contains("\"fundingTransactionHash\""))
     }
 
@@ -82,6 +82,8 @@ struct OpalHedgeClientContextAnyHedgeContractFundingRecordValidator {
         )
         #expect(record.draftData.fundings == [existingFunding, record.funding])
         #expect(record.draftData.fees == [feeData])
+        #expect(record.dataDocument.jsonText.contains("\"fundingTransactionHash\""))
+        #expect(record.dataDocument.jsonText.contains("\"satoshis\":1000"))
     }
 
     @Test("Creates AnyHedge contract funding record from data document")

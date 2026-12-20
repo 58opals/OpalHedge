@@ -26,8 +26,8 @@ struct OpalHedgeAnyHedgeGoldenVectorValidator {
             parameters: parameterData
         )
         let address = try bytecode.deriveContractAddress(network: .mainnet)
-        let bundle = try OpalHedgeBitcoinCashAnyHedgeContractBundle(
-            plan: plan
+        let request = try OpalHedge.Client.Context().createAnyHedgeContractFundingRequest(
+            from: plan
         )
 
         #expect(startingProof == OpalHedgeFixtureData.contractStartingOracleProof)
@@ -48,18 +48,19 @@ struct OpalHedgeAnyHedgeGoldenVectorValidator {
         #expect(makeHexText(address.rawScriptHash) == OpalHedgeAnyHedgeGoldenVectorData
             .mainnetContractScriptHashHex)
         #expect(address.rawValue == OpalHedgeAnyHedgeGoldenVectorData.mainnetContractAddress)
-        #expect(bundle.contractAddress == address)
-        #expect(bundle.fundingOutput.payoutSatoshis == OpalHedgeAnyHedgeGoldenVectorData
+        #expect(request.fundingOutput.contractAddress == address)
+        #expect(request.domainDataDocument.draftData.parameters == plan.parameters)
+        #expect(request.domainDataDocument.draftData.metadata == plan.metadata)
+        #expect(request.fundingOutput.payoutSatoshis == OpalHedgeAnyHedgeGoldenVectorData
             .payoutSatoshis)
-        #expect(bundle.fundingOutput.dustReserveSatoshis == OpalHedgeAnyHedgeGoldenVectorData
+        #expect(request.fundingOutput.dustReserveSatoshis == OpalHedgeAnyHedgeGoldenVectorData
             .dustReserveSatoshis)
-        #expect(bundle.fundingOutput.satoshis == OpalHedgeAnyHedgeGoldenVectorData
+        #expect(request.fundingOutput.satoshis == OpalHedgeAnyHedgeGoldenVectorData
             .fundingOutputSatoshis)
-        #expect(bundle.dataDocument.jsonText == OpalHedgeAnyHedgeGoldenVectorData
+        #expect(request.domainDataDocument.jsonText == OpalHedgeAnyHedgeGoldenVectorData
             .contractDataDocumentJsonText)
-        #expect(bundle.fundingRequest.domainDataDocument == bundle.dataDocument)
-        #expect(bundle.fundingRequest.rawRedeemScriptBytecode == bytecode.rawRedeemScriptBytecode)
-        #expect(bundle.fundingRequest.contractScriptArtifact == .anyHedgeV0_12)
+        #expect(request.rawRedeemScriptBytecode == bytecode.rawRedeemScriptBytecode)
+        #expect(request.contractScriptArtifact == .anyHedgeV0_12)
     }
 
     @Test("Keeps official AnyHedge and PriceOracle source references with vector")

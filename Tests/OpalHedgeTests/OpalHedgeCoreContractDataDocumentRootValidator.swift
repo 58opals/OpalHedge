@@ -5,20 +5,15 @@ import Testing
 import OpalHedge
 
 struct OpalHedgeCoreContractDataDocumentRootValidator {
-    @Test("Rejects malformed contract data document JSON text")
-    func rejectMalformedContractDataDocumentJsonText() {
-        let jsonTexts = [
-            "",
-            "{",
-            #"{"parameters":}"#
-        ]
-
-        for jsonText in jsonTexts {
-            let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
-                _ = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
+    @Test("Rejects malformed contract data document JSON")
+    func rejectMalformedContractDataDocumentJson() {
+        for jsonText in ["", "{", #"{"parameters":}"#] {
+            #expect(throws: OpalHedge.Core.ContractDataDocumentError.invalidJson) {
+                try OpalHedge.Core.ContractDataDocument(utf8Data: Data(jsonText.utf8))
             }
-
-            #expect(error == .invalidJson)
+        }
+        #expect(throws: OpalHedge.Core.ContractDataDocumentError.invalidJson) {
+            try OpalHedge.Core.ContractDataDocument(jsonText: "{")
         }
     }
 
@@ -29,59 +24,20 @@ struct OpalHedgeCoreContractDataDocumentRootValidator {
                 of: #""nominalUnits":1000"#,
                 with: #""nominalUnits":1e999"#
             )
-        let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
-            _ = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
-        }
-
-        #expect(error == .invalidJson)
-    }
-
-    @Test("Rejects malformed contract data document UTF8 data")
-    func rejectMalformedContractDataDocumentUTF8Data() {
-        let utf8DataValues = [
-            Data(),
-            Data("{".utf8),
-            Data(#"{"parameters":}"#.utf8)
-        ]
-
-        for utf8Data in utf8DataValues {
-            let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
-                _ = try OpalHedge.Core.ContractDataDocument(utf8Data: utf8Data)
-            }
-
-            #expect(error == .invalidJson)
+        #expect(throws: OpalHedge.Core.ContractDataDocumentError.invalidJson) {
+            try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
         }
     }
 
     @Test("Rejects contract data document JSON with invalid root object")
-    func rejectContractDataDocumentJsonWithInvalidRootObject() {
-        let jsonTexts = [
-            "[]",
-            #"[{"parameters":{}}]"#
-        ]
-
-        for jsonText in jsonTexts {
-            let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
-                _ = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
+    func rejectContractDataDocumentInvalidRootObject() {
+        for jsonText in ["[]", #"[{"parameters":{}}]"#] {
+            #expect(throws: OpalHedge.Core.ContractDataDocumentError.invalidRootObject) {
+                try OpalHedge.Core.ContractDataDocument(utf8Data: Data(jsonText.utf8))
             }
-
-            #expect(error == .invalidRootObject)
         }
-    }
-
-    @Test("Rejects contract data document UTF8 data with invalid root object")
-    func rejectContractDataDocumentUTF8DataWithInvalidRootObject() {
-        let utf8DataValues = [
-            Data("[]".utf8),
-            Data(#"[{"parameters":{}}]"#.utf8)
-        ]
-
-        for utf8Data in utf8DataValues {
-            let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
-                _ = try OpalHedge.Core.ContractDataDocument(utf8Data: utf8Data)
-            }
-
-            #expect(error == .invalidRootObject)
+        #expect(throws: OpalHedge.Core.ContractDataDocumentError.invalidRootObject) {
+            try OpalHedge.Core.ContractDataDocument(jsonText: "[]")
         }
     }
 }

@@ -15,42 +15,32 @@ public struct OpalHedgeCoreContractFundingAmounts: Sendable, Equatable {
         try OpalHedgeCoreContractConstraintEvaluator.validateCreationContext(context)
 
         let startingOracleProof = context.startingOracleProof
-        let lowLiquidationPrice = try OpalHedgeCoreContractConstraintEvaluator.roundedPrice(
+        self.lowLiquidationPrice = try OpalHedgeCoreContractConstraintEvaluator.roundedPrice(
             startPrice: startingOracleProof.priceValue,
             multiplier: context.lowLiquidationPriceMultiplier,
             name: "lowLiquidationPrice"
         )
-        let highLiquidationPrice = try OpalHedgeCoreContractConstraintEvaluator.roundedPrice(
+        self.highLiquidationPrice = try OpalHedgeCoreContractConstraintEvaluator.roundedPrice(
             startPrice: startingOracleProof.priceValue,
             multiplier: context.highLiquidationPriceMultiplier,
             name: "highLiquidationPrice"
         )
-        let nominalUnitsXSatsPerBitcoinCash = try OpalHedgeCoreContractConstraintEvaluator
+        self.nominalUnitsXSatsPerBitcoinCash = try OpalHedgeCoreContractConstraintEvaluator
             .nominalUnitsXSatsPerBitcoinCash(
                 for: context.nominalUnits
             )
-        let satsForNominalUnitsAtHighLiquidation = context.isSimpleHedge == 0
+        self.satsForNominalUnitsAtHighLiquidation = context.isSimpleHedge == 0
             ? nominalUnitsXSatsPerBitcoinCash / highLiquidationPrice
             : 0
-        let satsForNominalUnitsAtLowLiquidation = nominalUnitsXSatsPerBitcoinCash
+        self.satsForNominalUnitsAtLowLiquidation = nominalUnitsXSatsPerBitcoinCash
             / lowLiquidationPrice
-        let payoutSats = satsForNominalUnitsAtLowLiquidation
+        self.payoutSats = satsForNominalUnitsAtLowLiquidation
             - satsForNominalUnitsAtHighLiquidation
-        let satsForNominalUnitsAtStart = nominalUnitsXSatsPerBitcoinCash
+        self.satsForNominalUnitsAtStart = nominalUnitsXSatsPerBitcoinCash
             / startingOracleProof.priceValue
-        let shortInputInSatoshis = satsForNominalUnitsAtStart
+        self.shortInputInSatoshis = satsForNominalUnitsAtStart
             - satsForNominalUnitsAtHighLiquidation
-        let longInputInSatoshis = payoutSats - shortInputInSatoshis
-
-        self.lowLiquidationPrice = lowLiquidationPrice
-        self.highLiquidationPrice = highLiquidationPrice
-        self.nominalUnitsXSatsPerBitcoinCash = nominalUnitsXSatsPerBitcoinCash
-        self.satsForNominalUnitsAtHighLiquidation = satsForNominalUnitsAtHighLiquidation
-        self.satsForNominalUnitsAtLowLiquidation = satsForNominalUnitsAtLowLiquidation
-        self.satsForNominalUnitsAtStart = satsForNominalUnitsAtStart
-        self.shortInputInSatoshis = shortInputInSatoshis
-        self.longInputInSatoshis = longInputInSatoshis
-        self.payoutSats = payoutSats
+        self.longInputInSatoshis = payoutSats - shortInputInSatoshis
 
         try OpalHedgeCoreContractConstraintEvaluator.validateFundingAmounts(self)
     }

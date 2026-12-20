@@ -19,9 +19,9 @@ struct OpalHedgeBitcoinCashAnyHedgeContractFundingRecordValidator {
         )
 
         #expect(record.funding == expectedFunding)
-        #expect(record.fundingOutput == bundle.fundingOutput)
+        #expect(record.fundingOutput == bundle.fundingRequest.fundingOutput)
         #expect(record.draftData.fundings == [expectedFunding])
-        #expect(record.draftData.fees == bundle.draftData.fees)
+        #expect(record.draftData.fees == bundle.fundingRequest.domainDataDocument.draftData.fees)
         #expect(record.dataDocument.jsonText.contains("\"fundingSatoshis\":5651049"))
         #expect(record.dataDocument.jsonText.contains("\"fundingOutputIndex\":0"))
     }

@@ -4,86 +4,52 @@ import Testing
 import OpalHedge
 
 struct OpalHedgeCoreContractDataDocumentUnknownFieldValidator {
-    @Test("Ignores unknown contract data document top-level fields")
-    func ignoreUnknownContractDataDocumentTopLevelFields() throws {
+    @Test("Ignores unknown top-level, parameter, and metadata fields")
+    func ignoreUnknownContractDataDocumentFields() throws {
         let referenceDocument = try OpalHedge.Core.ContractDataDocument(
             jsonText: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
         )
-        let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-            replacingTopLevelField: "futureExtension",
-            with: ["value": "ignored"],
-            in: referenceDocument.jsonText
+        try expectUnknownFieldIgnored(
+            .topLevel("futureExtension"),
+            value: ["value": "ignored"],
+            in: referenceDocument
         )
-        let document = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
-
-        #expect(document.draftData == referenceDocument.draftData)
-        #expect(document.jsonText == referenceDocument.jsonText)
+        for field in [
+            OpalHedgeContractDataDocumentFieldPathData.parameter("futureParameter"),
+            .metadata("futureMetadata")
+        ] {
+            try expectUnknownFieldIgnored(field, in: referenceDocument)
+        }
     }
 
-    @Test("Ignores unknown contract data document object fields")
-    func ignoreUnknownContractDataDocumentObjectFields() throws {
+    @Test("Ignores unknown funding, fee, and settlement fields")
+    func ignoreUnknownSettledContractDataDocumentFields() throws {
         let referenceDocument = try OpalHedge.Core.ContractDataDocument(
-            jsonText: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
-        )
-        let cases = [
-            (objectName: "parameters", fieldName: "futureParameter"),
-            (objectName: "metadata", fieldName: "futureMetadata")
-        ]
-
-        for fieldCase in cases {
-            let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                replacingField: fieldCase.fieldName,
-                inTopLevelObject: fieldCase.objectName,
-                with: "ignored",
-                in: referenceDocument.jsonText
-            )
-            let document = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
-
-            #expect(document.draftData == referenceDocument.draftData)
-            #expect(document.jsonText == referenceDocument.jsonText)
-        }
-    }
-
-    @Test("Ignores unknown contract data document funding and fee fields")
-    func ignoreUnknownContractDataDocumentFundingAndFeeFields() throws {
-        let referenceDocument = try makeSettledContractDataDocument()
-        let cases = [
-            (arrayName: "fundings", fieldName: "futureFunding"),
-            (arrayName: "fees", fieldName: "futureFee")
-        ]
-
-        for fieldCase in cases {
-            let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                replacingField: fieldCase.fieldName,
-                inFirstElementOf: fieldCase.arrayName,
-                with: "ignored",
-                in: referenceDocument.jsonText
-            )
-            let document = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
-
-            #expect(document.draftData == referenceDocument.draftData)
-            #expect(document.jsonText == referenceDocument.jsonText)
-        }
-    }
-
-    @Test("Ignores unknown contract data document settlement fields")
-    func ignoreUnknownContractDataDocumentSettlementFields() throws {
-        let referenceDocument = try makeSettledContractDataDocument()
-        let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-            replacingSettlementField: "futureSettlement",
-            with: "ignored",
-            in: referenceDocument.jsonText
-        )
-        let document = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
-
-        #expect(document.draftData == referenceDocument.draftData)
-        #expect(document.jsonText == referenceDocument.jsonText)
-    }
-
-    private func makeSettledContractDataDocument() throws -> OpalHedge.Core.ContractDataDocument {
-        try OpalHedge.Core.ContractDataDocument(
             draftData: makeSettledDraftData()
         )
+        for field in [
+            OpalHedgeContractDataDocumentFieldPathData.firstFunding("futureFunding"),
+            .firstFee("futureFee"),
+            .firstFundingSettlement("futureSettlement")
+        ] {
+            try expectUnknownFieldIgnored(field, in: referenceDocument)
+        }
+    }
+
+    private func expectUnknownFieldIgnored(
+        _ field: OpalHedgeContractDataDocumentFieldPathData,
+        value: Any = "ignored",
+        in referenceDocument: OpalHedge.Core.ContractDataDocument
+    ) throws {
+        let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
+            replacingFieldAt: field,
+            with: value,
+            in: referenceDocument.jsonText
+        )
+        let document = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
+
+        #expect(document.draftData == referenceDocument.draftData, "\(field.pathText)")
+        #expect(document.jsonText == referenceDocument.jsonText, "\(field.pathText)")
     }
 
     private func makeSettledDraftData() throws -> OpalHedge.Core.ContractDraftData {

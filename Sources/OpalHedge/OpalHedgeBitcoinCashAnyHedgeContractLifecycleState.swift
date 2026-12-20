@@ -147,10 +147,6 @@ public enum OpalHedgeBitcoinCashAnyHedgeContractLifecycleState: Sendable, Equata
         domainSettlementRecord?.settlementSummary
     }
 
-    package init(bundle: OpalHedgeBitcoinCashAnyHedgeContractBundle) {
-        self = .unfunded(bundle.fundingRequest)
-    }
-
     public init(fundingRecord: OpalHedgeBitcoinCashAnyHedgeContractFundingRecord) {
         self = .funded(fundingRecord)
     }

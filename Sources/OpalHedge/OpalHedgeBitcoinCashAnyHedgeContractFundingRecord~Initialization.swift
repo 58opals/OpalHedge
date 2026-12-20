@@ -12,7 +12,7 @@ extension OpalHedgeBitcoinCashAnyHedgeContractFundingRecord {
         fundingSatoshis: Int64? = nil
     ) throws {
         do {
-            let fundingOutput = bundle.fundingOutput
+            let fundingOutput = bundle.fundingRequest.fundingOutput
             let expectedFundingSatoshis = fundingOutput.satoshis
             let actualFundingSatoshis = fundingSatoshis ?? expectedFundingSatoshis
 
@@ -31,16 +31,17 @@ extension OpalHedgeBitcoinCashAnyHedgeContractFundingRecord {
                 fundingOutputIndex: fundingOutputIndex,
                 fundingSatoshis: actualFundingSatoshis
             )
-            let fundingIndex = bundle.draftData.fundings.endIndex
+            let existingDraft = bundle.fundingRequest.domainDataDocument.draftData
+            let fundingIndex = existingDraft.fundings.endIndex
             let draftData = OpalHedgeCoreContractDraftData(
-                parameters: bundle.draftData.parameters,
-                metadata: bundle.draftData.metadata,
-                fundings: bundle.draftData.fundings + [funding],
-                fees: bundle.draftData.fees
+                parameters: existingDraft.parameters,
+                metadata: existingDraft.metadata,
+                fundings: existingDraft.fundings + [funding],
+                fees: existingDraft.fees
             )
 
             self.fundingOutput = fundingOutput
-            self.contractScriptArtifact = bundle.bytecode.artifact
+            self.contractScriptArtifact = bundle.fundingRequest.contractScriptArtifact
             self.fundingIndex = fundingIndex
             self.funding = funding
             self.draftData = draftData
@@ -107,11 +108,8 @@ extension OpalHedgeBitcoinCashAnyHedgeContractFundingRecord {
                     .fundingAlreadySettled(index: fundingIndex)
             }
 
-            let parameterData = try OpalHedgeBitcoinCashAnyHedgeContractParameterData(
-                from: draftData.parameters
-            )
             let bytecode = try OpalHedgeBitcoinCashAnyHedgeContractBytecode(
-                parameters: parameterData,
+                from: draftData.parameters,
                 scriptBytecode: scriptBytecode
             )
             let contractAddress = try bytecode.deriveContractAddress(network: network)

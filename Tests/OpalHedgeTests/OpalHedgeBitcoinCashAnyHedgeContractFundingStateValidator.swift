@@ -8,12 +8,13 @@ struct OpalHedgeBitcoinCashAnyHedgeContractFundingStateValidator {
     @Test("Represents unfunded AnyHedge contract funding state")
     func representUnfundedAnyHedgeContractFundingState() throws {
         let bundle = try makeBundle()
-        let state = bundle.fundingState
+        let state = OpalHedge.BitcoinCash.AnyHedgeContractFundingState.unfunded(
+            bundle.fundingRequest
+        )
 
-        #expect(state == .unfunded(bundle.fundingRequest))
         #expect(!state.isFunded)
-        #expect(state.fundingOutput == bundle.fundingOutput)
-        #expect(state.domainDataDocument == bundle.dataDocument)
+        #expect(state.fundingOutput == bundle.fundingRequest.fundingOutput)
+        #expect(state.domainDataDocument == bundle.fundingRequest.domainDataDocument)
         #expect(state.domainFundingRequest == bundle.fundingRequest)
         #expect(state.domainFundingRecord == nil)
         #expect(state.domainFunding == nil)

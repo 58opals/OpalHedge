@@ -38,10 +38,29 @@ extension OpalHedgeCoreContractConstraintEvaluator {
         )
 
         try validateFundingAmounts(context.fundingAmounts)
-        try validateFundingAmounts(
-            context.fundingAmounts,
-            match: expectedFundingAmounts
-        )
+        let amounts = context.fundingAmounts
+        let fields: [(String, KeyPath<OpalHedgeCoreContractFundingAmounts, Int64>)] = [
+            ("lowLiquidationPrice", \.lowLiquidationPrice),
+            ("highLiquidationPrice", \.highLiquidationPrice),
+            ("nominalUnitsXSatsPerBitcoinCash", \.nominalUnitsXSatsPerBitcoinCash),
+            ("satsForNominalUnitsAtHighLiquidation", \.satsForNominalUnitsAtHighLiquidation),
+            ("satsForNominalUnitsAtLowLiquidation", \.satsForNominalUnitsAtLowLiquidation),
+            ("satsForNominalUnitsAtStart", \.satsForNominalUnitsAtStart),
+            ("shortInputInSatoshis", \.shortInputInSatoshis),
+            ("longInputInSatoshis", \.longInputInSatoshis),
+            ("payoutSats", \.payoutSats)
+        ]
+        for (name, field) in fields {
+            let actual = amounts[keyPath: field]
+            let expected = expectedFundingAmounts[keyPath: field]
+            guard actual == expected else {
+                throw OpalHedgeCoreContractConstraintError.inconsistentContractFundingAmount(
+                    name: name,
+                    expected: expected,
+                    actual: actual
+                )
+            }
+        }
     }
 
     public static func validateFundingAmounts(
@@ -105,70 +124,5 @@ extension OpalHedgeCoreContractConstraintEvaluator {
             longInputInSatoshis: amounts.longInputInSatoshis,
             payoutSats: amounts.payoutSats
         )
-    }
-
-    static func validateFundingAmounts(
-        _ amounts: OpalHedgeCoreContractFundingAmounts,
-        match expected: OpalHedgeCoreContractFundingAmounts
-    ) throws {
-        try validateFundingAmount(
-            amounts.lowLiquidationPrice,
-            expected: expected.lowLiquidationPrice,
-            name: "lowLiquidationPrice"
-        )
-        try validateFundingAmount(
-            amounts.highLiquidationPrice,
-            expected: expected.highLiquidationPrice,
-            name: "highLiquidationPrice"
-        )
-        try validateFundingAmount(
-            amounts.nominalUnitsXSatsPerBitcoinCash,
-            expected: expected.nominalUnitsXSatsPerBitcoinCash,
-            name: "nominalUnitsXSatsPerBitcoinCash"
-        )
-        try validateFundingAmount(
-            amounts.satsForNominalUnitsAtHighLiquidation,
-            expected: expected.satsForNominalUnitsAtHighLiquidation,
-            name: "satsForNominalUnitsAtHighLiquidation"
-        )
-        try validateFundingAmount(
-            amounts.satsForNominalUnitsAtLowLiquidation,
-            expected: expected.satsForNominalUnitsAtLowLiquidation,
-            name: "satsForNominalUnitsAtLowLiquidation"
-        )
-        try validateFundingAmount(
-            amounts.satsForNominalUnitsAtStart,
-            expected: expected.satsForNominalUnitsAtStart,
-            name: "satsForNominalUnitsAtStart"
-        )
-        try validateFundingAmount(
-            amounts.shortInputInSatoshis,
-            expected: expected.shortInputInSatoshis,
-            name: "shortInputInSatoshis"
-        )
-        try validateFundingAmount(
-            amounts.longInputInSatoshis,
-            expected: expected.longInputInSatoshis,
-            name: "longInputInSatoshis"
-        )
-        try validateFundingAmount(
-            amounts.payoutSats,
-            expected: expected.payoutSats,
-            name: "payoutSats"
-        )
-    }
-
-    private static func validateFundingAmount(
-        _ value: Int64,
-        expected: Int64,
-        name: String
-    ) throws {
-        guard value == expected else {
-            throw OpalHedgeCoreContractConstraintError.inconsistentContractFundingAmount(
-                name: name,
-                expected: expected,
-                actual: value
-            )
-        }
     }
 }

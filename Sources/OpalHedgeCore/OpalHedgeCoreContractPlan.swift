@@ -15,51 +15,25 @@ public struct OpalHedgeCoreContractPlan: Sendable, Equatable {
     }
 
     public init(from context: OpalHedgeCoreContractCreationContext) throws {
+        let derivationContext: OpalHedgeCoreContractPlanDerivationContext
         do {
-            let derivationContext = try OpalHedgeCoreContractPlanDerivationContext(
+            derivationContext = try OpalHedgeCoreContractPlanDerivationContext(
                 creationContext: context
             )
-            let parameters = try OpalHedgeCoreContractParameters(
-                from: derivationContext
-            )
-            let metadata = try OpalHedgeCoreContractMetadata(
-                from: derivationContext
-            )
-
-            self.parameters = parameters
-            self.metadata = metadata
-            OpalDiagnostics.logger(category: OpalDiagnostics.Category.contract).record(
-                event: OpalDiagnostics.Event.contractPlanCreated,
-                level: .debug,
-                fields: [
-                    OpalDiagnostics.Field.operationField("create_contract_plan"),
-                    OpalDiagnostics.Field.moduleField("core")
-                ]
-            )
         } catch {
-            OpalDiagnostics.logger(category: OpalDiagnostics.Category.contract).record(
-                event: OpalDiagnostics.Event.contractPlanCreationFailed,
-                level: .error,
-                fields: [
-                    OpalDiagnostics.Field.operationField("create_contract_plan"),
-                    OpalDiagnostics.Field.moduleField("core")
-                ] + OpalDiagnostics.Field.makeErrorFields(for: error)
-            )
+            Self.recordCreationFailure(error)
             throw error
         }
+
+        try self.init(from: derivationContext)
     }
 
     public init(from context: OpalHedgeCoreContractPlanDerivationContext) throws {
         do {
-            let parameters = try OpalHedgeCoreContractParameters(
-                from: context
+            self.init(
+                parameters: try OpalHedgeCoreContractParameters(from: context),
+                metadata: try OpalHedgeCoreContractMetadata(from: context)
             )
-            let metadata = try OpalHedgeCoreContractMetadata(
-                from: context
-            )
-
-            self.parameters = parameters
-            self.metadata = metadata
             OpalDiagnostics.logger(category: OpalDiagnostics.Category.contract).record(
                 event: OpalDiagnostics.Event.contractPlanCreated,
                 level: .debug,
@@ -69,15 +43,19 @@ public struct OpalHedgeCoreContractPlan: Sendable, Equatable {
                 ]
             )
         } catch {
-            OpalDiagnostics.logger(category: OpalDiagnostics.Category.contract).record(
-                event: OpalDiagnostics.Event.contractPlanCreationFailed,
-                level: .error,
-                fields: [
-                    OpalDiagnostics.Field.operationField("create_contract_plan"),
-                    OpalDiagnostics.Field.moduleField("core")
-                ] + OpalDiagnostics.Field.makeErrorFields(for: error)
-            )
+            Self.recordCreationFailure(error)
             throw error
         }
+    }
+
+    private static func recordCreationFailure(_ error: any Error) {
+        OpalDiagnostics.logger(category: OpalDiagnostics.Category.contract).record(
+            event: OpalDiagnostics.Event.contractPlanCreationFailed,
+            level: .error,
+            fields: [
+                OpalDiagnostics.Field.operationField("create_contract_plan"),
+                OpalDiagnostics.Field.moduleField("core")
+            ] + OpalDiagnostics.Field.makeErrorFields(for: error)
+        )
     }
 }

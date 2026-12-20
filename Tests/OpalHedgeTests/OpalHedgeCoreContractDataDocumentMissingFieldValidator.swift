@@ -15,8 +15,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldPath in fieldPaths {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: fieldPath,
-                from: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
+                replacingFieldAt: fieldPath,
+                with: nil,
+                in: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
             )
             let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
                 _ = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
@@ -49,8 +50,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldPath in fieldPaths {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: fieldPath,
-                from: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
+                replacingFieldAt: fieldPath,
+                with: nil,
+                in: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
             )
             let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
                 _ = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
@@ -86,8 +88,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldPath in fieldPaths {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: fieldPath,
-                from: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
+                replacingFieldAt: fieldPath,
+                with: nil,
+                in: OpalHedgeFixtureData.upstreamHedgeTenWeekContractDataDocumentJsonText
             )
             let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
                 _ = try OpalHedge.Core.ContractDataDocument(jsonText: jsonText)
@@ -111,8 +114,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldPath in fieldPaths {
             let invalidJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: fieldPath,
-                from: jsonText
+                replacingFieldAt: fieldPath,
+                with: nil,
+                in: jsonText
             )
             let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
                 _ = try OpalHedge.Core.ContractDataDocument(jsonText: invalidJsonText)
@@ -137,8 +141,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldPath in fieldPaths {
             let invalidJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: fieldPath,
-                from: jsonText
+                replacingFieldAt: fieldPath,
+                with: nil,
+                in: jsonText
             )
             let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
                 _ = try OpalHedge.Core.ContractDataDocument(jsonText: invalidJsonText)
@@ -163,8 +168,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldPath in fieldPaths {
             let invalidJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: fieldPath,
-                from: jsonText
+                replacingFieldAt: fieldPath,
+                with: nil,
+                in: jsonText
             )
             let error = OpalHedgeTypedErrorCaptureTool.captureContractDataDocumentError {
                 _ = try OpalHedge.Core.ContractDataDocument(jsonText: invalidJsonText)
@@ -190,8 +196,9 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
 
         for fieldName in fields {
             let decodedJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
-                removingFieldAt: .firstFundingSettlement(fieldName),
-                from: jsonText
+                replacingFieldAt: .firstFundingSettlement(fieldName),
+                with: nil,
+                in: jsonText
             )
             let document = try OpalHedge.Core.ContractDataDocument(
                 jsonText: decodedJsonText

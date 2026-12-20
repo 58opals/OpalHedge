@@ -41,7 +41,7 @@ extension OpalHedgeClientContext {
         )
 
         return try createAnyHedgeContractLifecycleState(
-            from: bundle.dataDocument,
+            from: bundle.fundingRequest.domainDataDocument,
             network: network,
             scriptBytecode: scriptBytecode
         )

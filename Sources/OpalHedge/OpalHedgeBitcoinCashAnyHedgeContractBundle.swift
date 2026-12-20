@@ -4,23 +4,8 @@ import OpalHedgeBitcoinCash
 import OpalHedgeCore
 import OpalDiagnostics
 
-package struct OpalHedgeBitcoinCashAnyHedgeContractBundle: Sendable, Equatable {
-    package let plan: OpalHedgeCoreContractPlan
-    package let draftData: OpalHedgeCoreContractDraftData
-    package let parameterData: OpalHedgeBitcoinCashAnyHedgeContractParameterData
-    package let bytecode: OpalHedgeBitcoinCashAnyHedgeContractBytecode
-    package let contractAddress: OpalHedgeBitcoinCashContractAddress
-    package let fundingOutput: OpalHedgeBitcoinCashAnyHedgeContractFundingOutput
-    package let dataDocument: OpalHedgeCoreContractDataDocument
+package struct OpalHedgeBitcoinCashAnyHedgeContractBundle: Sendable {
     package let fundingRequest: OpalHedgeBitcoinCashAnyHedgeContractFundingRequest
-
-    package var fundingState: OpalHedgeBitcoinCashAnyHedgeContractFundingState {
-        OpalHedgeBitcoinCashAnyHedgeContractFundingState(bundle: self)
-    }
-
-    package var lifecycleState: OpalHedgeBitcoinCashAnyHedgeContractLifecycleState {
-        OpalHedgeBitcoinCashAnyHedgeContractLifecycleState(bundle: self)
-    }
 
     package func createFundingRecord(
         fundingTransactionHash: String,
@@ -56,11 +41,8 @@ package struct OpalHedgeBitcoinCashAnyHedgeContractBundle: Sendable, Equatable {
                 publicKeyHex: draftData.parameters.oraclePublicKeyHex
             )
 
-            let parameterData = try OpalHedgeBitcoinCashAnyHedgeContractParameterData(
-                from: plan
-            )
             let bytecode = try OpalHedgeBitcoinCashAnyHedgeContractBytecode(
-                parameters: parameterData,
+                from: plan,
                 scriptBytecode: scriptBytecode
             )
 
@@ -74,21 +56,13 @@ package struct OpalHedgeBitcoinCashAnyHedgeContractBundle: Sendable, Equatable {
             let dataDocument = try OpalHedgeCoreContractDataDocument(
                 draftData: draftData
             )
-            let fundingRequest = OpalHedgeBitcoinCashAnyHedgeContractFundingRequest(
+            self.fundingRequest = OpalHedgeBitcoinCashAnyHedgeContractFundingRequest(
                 fundingOutput: fundingOutput,
                 domainDataDocument: dataDocument,
                 rawRedeemScriptBytecode: bytecode.rawRedeemScriptBytecode,
                 contractScriptArtifact: bytecode.artifact
             )
 
-            self.plan = plan
-            self.draftData = draftData
-            self.parameterData = parameterData
-            self.bytecode = bytecode
-            self.contractAddress = contractAddress
-            self.fundingOutput = fundingOutput
-            self.dataDocument = dataDocument
-            self.fundingRequest = fundingRequest
             OpalDiagnostics.logger(category: OpalDiagnostics.Category.funding).record(
                 event: OpalDiagnostics.Event.fundingRequestCreated,
                 level: .debug,

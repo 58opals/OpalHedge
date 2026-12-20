@@ -4,67 +4,26 @@ import Testing
 import OpalHedge
 
 struct OpalHedgeCoreContractPlannerValidator {
-    @Test("Derives contract plan from creation context")
-    func deriveContractPlanFromCreationContext() throws {
-        let directPlan = try OpalHedge.Core.ContractPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-        let plannerPlan = try OpalHedge.Core.ContractPlanner.createPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-
-        #expect(directPlan == plannerPlan)
-    }
-
-    @Test("Derives contract plan from derivation context")
+    @Test("Derives a plan, parameters, and metadata from validated funding amounts")
     func deriveContractPlanFromDerivationContext() throws {
+        let creationContext = OpalHedgeFixtureData.contractCreationContext
+        let fundingAmounts = try OpalHedge.Core.ContractFundingAmounts(from: creationContext)
         let context = try OpalHedge.Core.ContractPlanDerivationContext(
-            creationContext: OpalHedgeFixtureData.contractCreationContext
-        )
-        let directPlan = try OpalHedge.Core.ContractPlan(from: context)
-        let plannerPlan = try OpalHedge.Core.ContractPlanner.createPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-
-        #expect(directPlan == plannerPlan)
-    }
-
-    @Test("Derives upstream hedge10week contract parameters")
-    func deriveUpstreamHedgeTenWeekContractParameters() throws {
-        let plan = try OpalHedge.Core.ContractPlanner.createPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-
-        #expect(plan.parameters == OpalHedgeFixtureData.contractParameters)
-    }
-
-    @Test("Derives contract parameters from typed context")
-    func deriveContractParametersFromTypedContext() throws {
-        let plan = try OpalHedge.Core.ContractPlanner.createPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-        let fundingAmounts = try OpalHedge.Core.ContractFundingAmounts(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-        let context = try OpalHedge.Core.ContractPlanDerivationContext(
-            creationContext: OpalHedgeFixtureData.contractCreationContext,
+            creationContext: creationContext,
             fundingAmounts: fundingAmounts
         )
-        let parameters = try OpalHedge.Core.ContractParameters(
-            from: context
-        )
+        let expectedPlan = try OpalHedge.Core.ContractPlanner.createPlan(from: creationContext)
+        let plan = try OpalHedge.Core.ContractPlan(from: context)
 
-        #expect(parameters == plan.parameters)
+        #expect(plan == expectedPlan)
+        #expect(try OpalHedge.Core.ContractParameters(from: context) == expectedPlan.parameters)
+        #expect(try OpalHedge.Core.ContractMetadata(from: context) == expectedPlan.metadata)
     }
 
-    @Test("Rejects inconsistent parameter funding")
-    func rejectInconsistentParameterFunding() {
+    @Test("Rejects funding derived from a different creation context")
+    func rejectInconsistentFundingAmounts() {
         let mismatchedContext = OpalHedgeContractFixtureBuilder.makeCreationContext(
-            nominalUnits: 900,
-            maturityTimestamp: 6_663_643,
-            isSimpleHedge: 1,
-            highLiquidationPriceMultiplier: 10,
-            lowLiquidationPriceMultiplier: 0.75
+            nominalUnits: 900
         )
         let error = OpalHedgeTypedErrorCaptureTool.captureConstraintError {
             let fundingAmounts = try OpalHedge.Core.ContractFundingAmounts(
@@ -105,11 +64,7 @@ struct OpalHedgeCoreContractPlannerValidator {
     @Test("Rejects funding amounts above maximum contract satoshis")
     func rejectFundingAmountsAboveMaximumContractSatoshis() {
         let context = OpalHedgeContractFixtureBuilder.makeCreationContext(
-            nominalUnits: 2_000_000_000,
-            maturityTimestamp: 6_663_643,
-            isSimpleHedge: 1,
-            highLiquidationPriceMultiplier: 10,
-            lowLiquidationPriceMultiplier: 0.75
+            nominalUnits: 2_000_000_000
         )
         let error = OpalHedgeTypedErrorCaptureTool.captureConstraintError {
             _ = try OpalHedge.Core.ContractFundingAmounts(from: context)
@@ -143,72 +98,18 @@ struct OpalHedgeCoreContractPlannerValidator {
         #expect(abs(plan.metadata.longInputInOracleUnits - 333.3332444) < 0.000001)
     }
 
-    @Test("Derives contract metadata from typed context")
-    func deriveContractMetadataFromTypedContext() throws {
-        let plan = try OpalHedge.Core.ContractPlanner.createPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-        let fundingAmounts = try OpalHedge.Core.ContractFundingAmounts(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-        let context = try OpalHedge.Core.ContractPlanDerivationContext(
-            creationContext: OpalHedgeFixtureData.contractCreationContext,
-            fundingAmounts: fundingAmounts
-        )
-        let metadata = try OpalHedge.Core.ContractMetadata(
-            from: context
-        )
-
-        #expect(metadata == plan.metadata)
-    }
-
-    @Test("Rejects inconsistent metadata funding")
-    func rejectInconsistentMetadataFunding() {
-        let mismatchedContext = OpalHedgeContractFixtureBuilder.makeCreationContext(
-            nominalUnits: 900,
-            maturityTimestamp: 6_663_643,
-            isSimpleHedge: 1,
-            highLiquidationPriceMultiplier: 10,
-            lowLiquidationPriceMultiplier: 0.75
-        )
-        let error = OpalHedgeTypedErrorCaptureTool.captureConstraintError {
-            let fundingAmounts = try OpalHedge.Core.ContractFundingAmounts(
-                from: mismatchedContext
-            )
-            _ = try OpalHedge.Core.ContractPlanDerivationContext(
-                creationContext: OpalHedgeFixtureData.contractCreationContext,
-                fundingAmounts: fundingAmounts
-            )
-        }
-
-        #expect(
-            error == .inconsistentContractFundingAmount(
-                name: "nominalUnitsXSatsPerBitcoinCash",
-                expected: 100_000_000_000,
-                actual: 90_000_000_000
-            )
-        )
-    }
-
     @Test("Rejects matching contract sides")
     func rejectMatchingContractSides() {
         let context = OpalHedgeContractFixtureBuilder.makeCreationContext(
             takerSide: .short,
-            makerSide: .short,
-            nominalUnits: 1_000,
-            maturityTimestamp: 6_663_643,
-            isSimpleHedge: 1,
-            highLiquidationPriceMultiplier: 10,
-            lowLiquidationPriceMultiplier: 0.75
+            makerSide: .short
         )
-        var didThrow = false
 
-        do {
-            _ = try OpalHedge.Core.ContractPlanner.createPlan(from: context)
-        } catch {
-            didThrow = true
+        #expect(throws: OpalHedge.Core.ContractConstraintError.makerSideMustOpposeTaker(
+            taker: .short,
+            maker: .short
+        )) {
+            try OpalHedge.Core.ContractPlanner.createPlan(from: context)
         }
-
-        #expect(didThrow)
     }
 }

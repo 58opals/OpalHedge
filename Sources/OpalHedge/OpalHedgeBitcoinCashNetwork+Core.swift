@@ -5,12 +5,6 @@ import OpalHedgeCore
 
 extension OpalHedgeBitcoinCashNetwork {
     package func validatePayoutAddressNetworks(
-        in plan: OpalHedgeCoreContractPlan
-    ) throws {
-        try validatePayoutAddressNetworks(in: plan.metadata)
-    }
-
-    package func validatePayoutAddressNetworks(
         in draftData: OpalHedgeCoreContractDraftData
     ) throws {
         try validatePayoutAddressNetworks(in: draftData.metadata)

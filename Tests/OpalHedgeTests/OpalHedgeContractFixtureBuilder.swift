@@ -59,34 +59,7 @@ enum OpalHedgeContractFixtureBuilder {
 
     static func makeVerifiedCreationContext() throws
         -> OpalHedge.Core.ContractCreationContext {
-        OpalHedge.Core.ContractCreationContext(
-            takerSide: .short,
-            makerSide: .long,
-            startingOracleProof: try makeVerifiedStartingOracleProof(),
-            shortPayoutAddress: try! OpalHedge.Core.ContractPayoutAddress(
-                OpalHedgeFixtureData.shortPayoutAddress
-            ),
-            longPayoutAddress: try! OpalHedge.Core.ContractPayoutAddress(
-                OpalHedgeFixtureData.longPayoutAddress
-            ),
-            shortLockScript: try! OpalHedge.Core.ContractLockScript(
-                hex: OpalHedgeFixtureData.shortLockScriptHex
-            ),
-            longLockScript: try! OpalHedge.Core.ContractLockScript(
-                hex: OpalHedgeFixtureData.longLockScriptHex
-            ),
-            nominalUnits: 1_000,
-            maturityTimestamp: 6_663_643,
-            isSimpleHedge: 1,
-            highLiquidationPriceMultiplier: 10,
-            lowLiquidationPriceMultiplier: 0.75,
-            enableMutualRedemption: 1,
-            shortMutualRedeemPublicKey: OpalHedgeFixtureData
-                .shortMutualRedeemPublicKey,
-            longMutualRedeemPublicKey: OpalHedgeFixtureData
-                .longMutualRedeemPublicKey,
-            minerCostInSatoshis: 632
-        )
+        try makeCreationContext(startingOracleProof: makeVerifiedStartingOracleProof())
     }
 
     static func makeCreationContext(

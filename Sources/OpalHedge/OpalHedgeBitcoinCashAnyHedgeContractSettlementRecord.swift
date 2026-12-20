@@ -36,10 +36,8 @@ public struct OpalHedgeBitcoinCashAnyHedgeContractSettlementRecord: Sendable, Eq
             let settlement = OpalHedgeCoreContractSettlement(
                 kind: settlementRequest.settlementKind,
                 settlementTransactionHash: settlementTransactionHash,
-                payoutAmounts: OpalHedgeCoreContractSettlementPayoutAmounts(
-                    shortPayoutInSatoshis: settlementRequest.hedgePayoutInSatoshis,
-                    longPayoutInSatoshis: settlementRequest.longPayoutInSatoshis
-                ),
+                shortPayoutInSatoshis: settlementRequest.hedgePayoutInSatoshis,
+                longPayoutInSatoshis: settlementRequest.longPayoutInSatoshis,
                 settlementMessageHex: settlementRequest.settlementOracleDomainProof.messageHex,
                 settlementSignatureHex: settlementRequest.settlementOracleDomainProof.signatureHex,
                 previousMessageHex: settlementRequest.previousOracleDomainProof.messageHex,

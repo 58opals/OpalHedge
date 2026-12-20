@@ -22,14 +22,8 @@ extension OpalHedgeCoreContractDataDocumentDecoder {
         _ name: String,
         in dictionary: [String: Any]
     ) throws -> [String: Any] {
-        guard let value = dictionary[name] else {
+        guard let child = try optionalChildDictionary(name, in: dictionary) else {
             throw OpalHedgeCoreContractDataDocumentError.missingField(name)
-        }
-        guard let child = value as? [String: Any] else {
-            throw OpalHedgeCoreContractDataDocumentError.invalidFieldType(
-                name: name,
-                expected: "object"
-            )
         }
 
         return child
@@ -108,14 +102,8 @@ extension OpalHedgeCoreContractDataDocumentDecoder {
             throw OpalHedgeCoreContractDataDocumentError.missingField(name)
         }
         guard let number = value as? NSNumber,
-              isIntegerNumber(number) else {
-            throw OpalHedgeCoreContractDataDocumentError.invalidFieldType(
-                name: name,
-                expected: "integer"
-            )
-        }
-
-        guard let int64 = Int64(number.stringValue) else {
+              isIntegerNumber(number),
+              let int64 = Int64(number.stringValue) else {
             throw OpalHedgeCoreContractDataDocumentError.invalidFieldType(
                 name: name,
                 expected: "integer"

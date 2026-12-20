@@ -25,8 +25,7 @@ public struct OpalHedgeCoreContractDataDocument: Sendable, Equatable {
         diagnosticsOperation: String,
         successEvent: OpalDiagnostics.Event,
         failureEvent: OpalDiagnostics.Event,
-        diagnosticsByteCount: Int? = nil,
-        extraFields: [OpalDiagnostics.Field] = []
+        diagnosticsByteCount: Int? = nil
     ) throws {
         do {
             try Self.validateDraftData(draftData)
@@ -44,8 +43,7 @@ public struct OpalHedgeCoreContractDataDocument: Sendable, Equatable {
                 fields: Self.diagnosticsFields(
                     operation: diagnosticsOperation,
                     draftData: draftData,
-                    byteCount: diagnosticsByteCount ?? data.count,
-                    extraFields: extraFields
+                    byteCount: diagnosticsByteCount ?? data.count
                 )
             )
         } catch {
@@ -55,8 +53,7 @@ public struct OpalHedgeCoreContractDataDocument: Sendable, Equatable {
                 fields: Self.diagnosticsFields(
                     operation: diagnosticsOperation,
                     draftData: draftData,
-                    byteCount: diagnosticsByteCount,
-                    extraFields: extraFields
+                    byteCount: diagnosticsByteCount
                 )
                     + OpalDiagnostics.Field.makeConstraintFields(for: error)
                     + OpalDiagnostics.Field.makeErrorFields(for: error)
@@ -68,8 +65,7 @@ public struct OpalHedgeCoreContractDataDocument: Sendable, Equatable {
     private static func diagnosticsFields(
         operation: String,
         draftData: OpalHedgeCoreContractDraftData,
-        byteCount: Int?,
-        extraFields: [OpalDiagnostics.Field]
+        byteCount: Int?
     ) -> [OpalDiagnostics.Field] {
         var fields: [OpalDiagnostics.Field] = [
             OpalDiagnostics.Field.operationField(operation),
@@ -96,8 +92,6 @@ public struct OpalHedgeCoreContractDataDocument: Sendable, Equatable {
                 )
             )
         }
-
-        fields.append(contentsOf: extraFields)
 
         return fields
     }

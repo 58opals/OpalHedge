@@ -5,36 +5,15 @@ import OpalHedge
 import OpalHedgeBitcoinCash
 
 struct OpalHedgeBitcoinCashAnyHedgeContractFundingRequestValidator {
-    @Test("Creates AnyHedge contract funding request from bundle")
-    func createAnyHedgeContractFundingRequestFromBundle() throws {
-        let bundle = try OpalHedgeBitcoinCashAnyHedgeContractBundle(
-            plan: OpalHedge.Core.ContractPlan(
-                from: OpalHedgeFixtureData.contractCreationContext
-            )
-        )
-        let request = bundle.fundingRequest
-
-        #expect(request.fundingOutput == bundle.fundingOutput)
-        #expect(request.domainDataDocument == bundle.dataDocument)
-        #expect(request.rawRedeemScriptBytecode == bundle.bytecode.rawRedeemScriptBytecode)
-        #expect(request.contractScriptArtifact == .anyHedgeV0_12)
-        #expect(request.fundingOutput.satoshis == 5_651_049)
-        #expect(request.rawRedeemScriptBytecode.count == 343)
-        #expect(request.reviewSummary.fundingSatoshis == 5_651_049)
-        #expect(request.reviewSummary.domainDataDocumentByteCount == bundle.dataDocument.utf8Data.count)
-    }
-
     @Test("Creates AnyHedge contract funding request from client context")
     func createAnyHedgeContractFundingRequestFromClientContext() throws {
         let clientContext = OpalHedge.Client.Context()
         let request = try clientContext.createAnyHedgeContractFundingRequest(
             from: OpalHedgeFixtureData.contractCreationContext
         )
-        let bundle = try clientContext.createAnyHedgeContractBundle(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
 
-        #expect(request == bundle.fundingRequest)
+        #expect(request.reviewSummary.fundingSatoshis == 5_651_049)
+        #expect(request.reviewSummary.domainDataDocumentByteCount == request.domainDataDocument.utf8Data.count)
         #expect(request.fundingOutput.contractAddress.rawValue == "bitcoincash:ppk0waq58v6sgc2g4y8nlypykt7ev4q7tsa5nzzwvx")
         #expect(request.domainDataDocument.jsonText == OpalHedgeFixtureData
             .upstreamHedgeTenWeekContractDataDocumentJsonText)
@@ -56,24 +35,6 @@ struct OpalHedgeBitcoinCashAnyHedgeContractFundingRequestValidator {
         #expect(labels.contains("signatureHex") == false)
     }
 
-    @Test("Creates AnyHedge contract funding request from contract plan with client context")
-    func createAnyHedgeContractFundingRequestFromContractPlanWithClientContext() throws {
-        let clientContext = OpalHedge.Client.Context()
-        let plan = try OpalHedge.Core.ContractPlan(
-            from: OpalHedgeFixtureData.contractCreationContext
-        )
-        let request = try clientContext.createAnyHedgeContractFundingRequest(
-            from: plan
-        )
-        let bundle = try clientContext.createAnyHedgeContractBundle(
-            from: plan
-        )
-
-        #expect(request == bundle.fundingRequest)
-        #expect(request.domainDataDocument.draftData.parameters == plan.parameters)
-        #expect(request.fundingOutput.contractAddress == bundle.contractAddress)
-    }
-
     @Test("Reconstructs AnyHedge contract funding request from data document")
     func reconstructAnyHedgeContractFundingRequestFromDataDocument() throws {
         let bundle = try OpalHedgeBitcoinCashAnyHedgeContractBundle(
@@ -82,7 +43,7 @@ struct OpalHedgeBitcoinCashAnyHedgeContractFundingRequestValidator {
             )
         )
         let decodedDocument = try OpalHedge.Core.ContractDataDocument(
-            jsonText: bundle.dataDocument.jsonText
+            jsonText: bundle.fundingRequest.domainDataDocument.jsonText
         )
         let request = try OpalHedge.BitcoinCash.AnyHedgeContractFundingRequest(
             dataDocument: decodedDocument
@@ -107,7 +68,7 @@ struct OpalHedgeBitcoinCashAnyHedgeContractFundingRequestValidator {
             .makeJsonText(
                 replacingFieldAt: .metadata("startingOracleSignature"),
                 with: tamperedSignatureHex,
-                in: bundle.dataDocument.jsonText
+                in: bundle.fundingRequest.domainDataDocument.jsonText
             )
         let tamperedDocument = try OpalHedge.Core.ContractDataDocument(
             jsonText: tamperedJsonText
@@ -151,7 +112,7 @@ struct OpalHedgeBitcoinCashAnyHedgeContractFundingRequestValidator {
             network: .regtest
         )
         let decodedDocument = try OpalHedge.Core.ContractDataDocument(
-            jsonText: bundle.dataDocument.jsonText
+            jsonText: bundle.fundingRequest.domainDataDocument.jsonText
         )
         let request = try clientContext.createAnyHedgeContractFundingRequest(
             from: decodedDocument,

@@ -8,16 +8,14 @@ struct OpalHedgeBitcoinCashAnyHedgeContractLifecycleStateValidator {
     @Test("Represents unfunded AnyHedge contract lifecycle state")
     func representUnfundedAnyHedgeContractLifecycleState() throws {
         let bundle = try makeBundle()
-        let state = bundle.lifecycleState
+        let state = OpalHedge.BitcoinCash.AnyHedgeContractLifecycleState.unfunded(
+            bundle.fundingRequest
+        )
 
-        #expect(state == .unfunded(bundle.fundingRequest))
-        #expect(state == OpalHedge.BitcoinCash.AnyHedgeContractLifecycleState(
-            bundle: bundle
-        ))
         #expect(!state.isFunded)
         #expect(!state.isSettled)
-        #expect(state.fundingOutput == bundle.fundingOutput)
-        #expect(state.domainDataDocument == bundle.dataDocument)
+        #expect(state.fundingOutput == bundle.fundingRequest.fundingOutput)
+        #expect(state.domainDataDocument == bundle.fundingRequest.domainDataDocument)
         #expect(state.domainFundingRequest == bundle.fundingRequest)
         #expect(state.domainFundingRecord == nil)
         #expect(state.domainSettlementRecord == nil)
@@ -82,7 +80,7 @@ struct OpalHedgeBitcoinCashAnyHedgeContractLifecycleStateValidator {
         let settlementRecord = try makeSettlementRecord()
 
         let unfundedDocument = try OpalHedge.Core.ContractDataDocument(
-            jsonText: bundle.dataDocument.jsonText
+            jsonText: bundle.fundingRequest.domainDataDocument.jsonText
         )
         let fundedDocument = try OpalHedge.Core.ContractDataDocument(
             jsonText: fundingRecord.dataDocument.jsonText
@@ -132,8 +130,7 @@ struct OpalHedgeBitcoinCashAnyHedgeContractLifecycleStateValidator {
             from: plan
         )
 
-        #expect(state == bundle.lifecycleState)
-        #expect(state.domainFundingRequest == bundle.fundingRequest)
+        #expect(state == .unfunded(bundle.fundingRequest))
         #expect(!state.isFunded)
     }
 
