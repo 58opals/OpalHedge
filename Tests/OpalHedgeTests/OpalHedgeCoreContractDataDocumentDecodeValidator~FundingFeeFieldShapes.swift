@@ -12,7 +12,7 @@ extension OpalHedgeCoreContractDataDocumentDecodeValidator {
             (.firstFunding("fundingSatoshis"), "5651049", "integer"),
             (.firstFunding("settlement"), [], "object")
         ]
-        let settledJsonText = try makeSettledContractDataDocumentJsonText()
+        let settledJsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldCase in cases {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
@@ -40,7 +40,7 @@ extension OpalHedgeCoreContractDataDocumentDecodeValidator {
             (.firstFee("address"), 1, "string"),
             (.firstFee("satoshis"), "1000", "integer")
         ]
-        let settledJsonText = try makeSettledContractDataDocumentJsonText()
+        let settledJsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldCase in cases {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(

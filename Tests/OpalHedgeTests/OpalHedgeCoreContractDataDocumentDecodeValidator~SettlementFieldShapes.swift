@@ -18,7 +18,7 @@ extension OpalHedgeCoreContractDataDocumentDecodeValidator {
             (.firstFundingSettlement("previousSignature"), 1, "string"),
             (.firstFundingSettlement("settlementPrice"), "23600", "integer")
         ]
-        let settledJsonText = try makeSettledContractDataDocumentJsonText()
+        let settledJsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldCase in cases {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
@@ -47,7 +47,7 @@ extension OpalHedgeCoreContractDataDocumentDecodeValidator {
             (.firstFundingSettlement("previousSignature"), NSNull(), "string"),
             (.firstFundingSettlement("settlementPrice"), NSNull(), "integer")
         ]
-        let settledJsonText = try makeSettledContractDataDocumentJsonText()
+        let settledJsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldCase in cases {
             let jsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
@@ -90,11 +90,8 @@ extension OpalHedgeCoreContractDataDocumentDecodeValidator {
 
     @Test("Rejects invalid contract data document settlement type")
     func rejectInvalidContractDataDocumentSettlementType() throws {
-        let draftData = try makeSettledDraftData()
-        let document = try OpalHedge.Core.ContractDataDocument(
-            draftData: draftData
-        )
-        let invalidJsonText = document.jsonText.replacingOccurrences(
+        let jsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
+        let invalidJsonText = jsonText.replacingOccurrences(
             of: #""settlementType":"maturation""#,
             with: #""settlementType":"expired""#
         )

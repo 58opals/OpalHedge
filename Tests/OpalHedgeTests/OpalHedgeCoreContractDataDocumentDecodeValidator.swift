@@ -48,7 +48,7 @@ struct OpalHedgeCoreContractDataDocumentDecodeValidator {
 
     @Test("Decodes settled contract data document")
     func decodeSettledContractDataDocument() throws {
-        let draftData = try makeSettledDraftData()
+        let draftData = try OpalHedgeContractFixtureBuilder.makeSettledDraftData()
         let document = try OpalHedge.Core.ContractDataDocument(
             draftData: draftData
         )

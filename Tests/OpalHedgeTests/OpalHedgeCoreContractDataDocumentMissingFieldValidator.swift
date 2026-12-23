@@ -110,7 +110,7 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
             .firstFunding("fundingOutputIndex"),
             .firstFunding("fundingSatoshis")
         ]
-        let jsonText = try settledContractDataDocumentJsonText()
+        let jsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldPath in fieldPaths {
             let invalidJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
@@ -137,7 +137,7 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
             .firstFee("address"),
             .firstFee("satoshis")
         ]
-        let jsonText = try settledContractDataDocumentJsonText()
+        let jsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldPath in fieldPaths {
             let invalidJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
@@ -164,7 +164,7 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
             .firstFundingSettlement("hedgePayoutInSatoshis"),
             .firstFundingSettlement("longPayoutInSatoshis")
         ]
-        let jsonText = try settledContractDataDocumentJsonText()
+        let jsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldPath in fieldPaths {
             let invalidJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(
@@ -192,7 +192,7 @@ struct OpalHedgeCoreContractDataDocumentMissingFieldValidator {
             "previousSignature",
             "settlementPrice"
         ]
-        let jsonText = try settledContractDataDocumentJsonText()
+        let jsonText = try OpalHedgeContractFixtureBuilder.makeSettledContractDataDocument().jsonText
 
         for fieldName in fields {
             let decodedJsonText = try OpalHedgeContractDataDocumentMutationTool.makeJsonText(

@@ -55,7 +55,7 @@ Add Opal Hedge as a SwiftPM dependency from reusable Bitcoin Cash infrastructure
 )
 ```
 
-The current manifest pins `OpalCrypto` to an inspected public integration revision and `OpalDiagnostics` to public revision `aa56dec5d6c8581beb2b3cef43b03dd577ccd9f1`. `Package.resolved` records the complete resolved graph. No SemVer tag is prepared by this migration.
+The package pins exact public revisions of `OpalCrypto` and `OpalDiagnostics` in [Package.swift](Package.swift). [Package.resolved](Package.resolved) records the complete resolved graph. No SemVer tag is prepared by this migration.
 
 Then depend on the `OpalHedge` library product:
 
