@@ -5,11 +5,11 @@ import PackageDescription
 let package = Package(
     name: "OpalHedge",
     platforms: [
-        .macOS("27.2"),
-        .iOS("27.2"),
-        .watchOS("27.2"),
-        .tvOS("27.2"),
-        .visionOS("27.2")
+        .macOS("27.3"),
+        .iOS("27.3"),
+        .watchOS("27.3"),
+        .tvOS("27.3"),
+        .visionOS("27.3")
     ],
     products: [
         .library(
@@ -18,8 +18,8 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/58opals/OpalCrypto.git", revision: "c0186d998040cea6380585a938be0d6299676d29"),
-        .package(url: "https://github.com/58opals/OpalDiagnostics.git", revision: "393325d11591bf87c65288f7755337491b4b41b1")
+        .package(url: "https://github.com/58opals/OpalCrypto.git", revision: "0d37910282bcdb21e116a678d3787a855b84ac15"),
+        .package(url: "https://github.com/58opals/OpalDiagnostics.git", revision: "d3d541d52323a0cbd0b5a5442eda63feabdb9e9a")
     ],
     targets: [
         .target(
