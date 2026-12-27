@@ -8,8 +8,6 @@ extension OpalDiagnostics.Field {
     static let module = "module"
     static let constraintCategory = "constraint_category"
     static let errorCategory = "error_category"
-    static let errorCode = "error_code"
-    static let errorMessage = "error_message"
     static let fundingCount = "funding_count"
     static let feeCount = "fee_count"
     static let byteCount = "byte_count"

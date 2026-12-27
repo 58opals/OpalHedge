@@ -7,8 +7,6 @@ extension OpalDiagnostics.Field {
     static let operation = "operation"
     static let module = "module"
     static let errorCategory = "error_category"
-    static let errorCode = "error_code"
-    static let errorMessage = "error_message"
     static let byteCount = "byte_count"
     static let payloadType = "payload_type"
     static let messageTimestamp = "message_timestamp"

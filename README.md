@@ -46,12 +46,12 @@ Use the Xcode 27 family with a compiler supporting Swift tools 6.4 and Swift 6 l
 
 ## Installation
 
-Add Opal Hedge as a SwiftPM dependency from reusable Bitcoin Cash infrastructure packages, integration test harnesses, or server-side Swift code:
+For the pilot, replace the placeholder with the full commit hash of a reviewed public `develop` revision.
 
 ```swift
 .package(
     url: "https://github.com/58opals/OpalHedge.git",
-    branch: "develop"
+    revision: "<reviewed-public-develop-commit>"
 )
 ```
 
@@ -69,7 +69,7 @@ The package exposes one umbrella module:
 import OpalHedge
 ```
 
-Opal Wallet should normally consume Opal Hedge through Opal Base rather than adding this package directly to the app target. A direct Opal Wallet dependency is appropriate only for a short-lived spike or fixture comparison before the Opal Base adapter exists.
+For the Opal Wallet pilot, use the [recommended dependency path](Docs/OpalWalletPilotIntegration.md#recommended-dependency-path) through Opal Base. The guide lists the temporary exceptions before the facade is available.
 
 ## Public API Shape
 
@@ -125,7 +125,7 @@ let contractPlan = try OpalHedge.Core.ContractPlan(
 
 Build AnyHedge-compatible funding data:
 
-Funding data creation verifies the starting oracle proof against the plan's oracle key, including manually constructed plans. When mutual redemption is enabled, both mutual-redemption keys must encode valid compressed secp256k1 points. Disabled mutual redemption continues to accept compressed placeholder keys.
+The client verifies the starting oracle proof against the plan’s oracle key when creating a funding request, including from a manually constructed plan. The initializer that takes a funding output, document, bytecode and script artifact stores those values as supplied. Use the validating client path for data you receive. When mutual redemption is enabled, both mutual-redemption keys must encode valid compressed secp256k1 points. Disabled mutual redemption continues to accept compressed placeholder keys.
 
 ```swift
 let clientContext = OpalHedge.Client.Context()
@@ -134,14 +134,11 @@ let fundingRequest = try clientContext.createAnyHedgeContractFundingRequest(
     network: .mainnet
 )
 
-let fundingOutput = fundingRequest.fundingOutput
-
-print(fundingOutput.contractAddress.rawValue)
-print(fundingOutput.satoshis)
-print(fundingRequest.contractDataDocument.jsonText)
+let fundingReview = fundingRequest.reviewSummary
+let fundingDocument = fundingRequest.domainDataDocument
 ```
 
-Record the funding transaction output after it exists:
+Present the review summary to the user and keep the document in private storage. Keep addresses, amounts and document contents out of logs. Once a funding transaction exists, record its output.
 
 ```swift
 let fundingRecord = try clientContext.createAnyHedgeContractFundingRecord(
@@ -174,10 +171,8 @@ let settlementSummary = try clientContext.createAnyHedgeContractSettlementSummar
     settlementTransactionHash: settlementTransactionHash
 )
 
-print(settlementSummary.settlementKind)
-print(settlementSummary.hedgePayoutInSatoshis)
-print(settlementSummary.longPayoutInSatoshis)
-print(settlementSummary.dataDocument.jsonText)
+let settlementReview = settlementSummary.reviewSummary
+let settlementDocument = settlementSummary.domainDataDocument
 ```
 
 ## Presets

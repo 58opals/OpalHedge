@@ -7,7 +7,7 @@
 - Reject invalid secp256k1 points for either mutual-redemption key when mutual redemption is enabled.
 - Added this changelog to track notable public-facing package changes.
 - Switched `OpalDiagnostics` to a stable `0.2.0`-or-newer requirement, then returned it to the public `develop` lane with the Swift 6.4 migration.
-- Updated the `OpalCrypto` SwiftPM branch pin to the latest `develop` revision.
+- Pinned `OpalCrypto` and `OpalDiagnostics` to exact public revisions in [Package.swift](Package.swift).
 
 ## Pilot Baseline - 2026-07-05
 
